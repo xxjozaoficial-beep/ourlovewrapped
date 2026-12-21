@@ -486,44 +486,60 @@ musicToggle.addEventListener('click',async()=>{
   if(songAudio.paused){try{await songAudio.play()}catch(e){musicToggle.textContent='Toca el reproductor para iniciar'}}else songAudio.pause();
 });
 function actualizarTiempoConocidos() {
-  // 18 de febrero de 2026
-  const fechaConocernos = new Date(2026, 1, 18, 0, 0, 0);
-  const ahora = new Date();
+    const fechaInicio = new Date(2026, 1, 18, 0, 0, 0);
+    const ahora = new Date();
 
-  let meses =
-    (ahora.getFullYear() - fechaConocernos.getFullYear()) * 12 +
-    (ahora.getMonth() - fechaConocernos.getMonth());
+    if (ahora < fechaInicio) return;
 
-  const fechaMeses = new Date(fechaConocernos);
-  fechaMeses.setMonth(fechaMeses.getMonth() + meses);
+    let meses =
+        (ahora.getFullYear() - fechaInicio.getFullYear()) * 12 +
+        (ahora.getMonth() - fechaInicio.getMonth());
 
-  if (fechaMeses > ahora) {
-    meses--;
-    fechaMeses.setMonth(fechaMeses.getMonth() - 1);
-  }
+    let referencia = new Date(fechaInicio);
+    referencia.setMonth(referencia.getMonth() + meses);
 
-  const diferencia = ahora - fechaMeses;
+    if (referencia > ahora) {
+        meses--;
+        referencia = new Date(fechaInicio);
+        referencia.setMonth(referencia.getMonth() + meses);
+    }
 
-  const dias = Math.floor(diferencia / (1000 * 60 * 60 * 24));
-  const horas = Math.floor(
-    (diferencia / (1000 * 60 * 60)) % 24
-  );
-  const minutos = Math.floor(
-    (diferencia / (1000 * 60)) % 60
-  );
-  const segundos = Math.floor(
-    (diferencia / 1000) % 60
-  );
+    const diferencia = ahora - referencia;
 
-  document.getElementById("elapsedMonths").textContent = meses;
-  document.getElementById("elapsedDays").textContent = dias;
-  document.getElementById("elapsedHours").textContent = horas;
-  document.getElementById("elapsedMinutes").textContent = minutos;
-  document.getElementById("elapsedSeconds").textContent = segundos;
+    const dias = Math.floor(diferencia / 86400000);
+    const horas = Math.floor((diferencia / 3600000) % 24);
+    const minutos = Math.floor((diferencia / 60000) % 60);
+    const segundos = Math.floor((diferencia / 1000) % 60);
+
+    const elementos = {
+        elapsedMonths: meses,
+        elapsedDays: dias,
+        elapsedHours: horas,
+        elapsedMinutes: minutos,
+        elapsedSeconds: segundos
+    };
+
+    for (const id in elementos) {
+        const elemento = document.getElementById(id);
+
+        if (elemento) {
+            elemento.textContent = elementos[id];
+        } else {
+            console.error("No se encontró el elemento:", id);
+        }
+    }
 }
 
-actualizarTiempoConocidos();
-setInterval(actualizarTiempoConocidos, 1000);
+function iniciarContador() {
+    actualizarTiempoConocidos();
+    setInterval(actualizarTiempoConocidos, 1000);
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciarContador);
+} else {
+    iniciarContador();
+}
 
 </script>
 </body>
